@@ -4,4 +4,5 @@ reports/
 *.txt
 !cve_db.json
 !wordlist.txt
+!CMakeLists.txt
 .DS_Store
