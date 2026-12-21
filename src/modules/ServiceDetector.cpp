@@ -15,13 +15,24 @@ std::string ServiceDetector::getServiceName(uint16_t port) {
         case 53: return "dns";
         case 80: return "http";
         case 110: return "pop3";
+        case 111: return "rpcbind";
+        case 139: return "netbios-ssn";
         case 143: return "imap";
         case 443: return "https";
         case 445: return "smb";
+        case 512: return "exec";
+        case 513: return "login";
+        case 1099: return "java-rmi";
+        case 2049: return "nfs";
+        case 2121: return "ftp";
         case 3306: return "mysql";
         case 3389: return "rdp";
         case 5432: return "postgresql";
+        case 5900: return "vnc";
+        case 6667: return "irc";
+        case 8009: return "ajp13";
         case 8080: return "http-alt";
+        case 8180: return "http-alt";
         default: return "unknown";
     }
 }
@@ -36,7 +47,6 @@ std::string ServiceDetector::grabBanner(const std::string& ip, uint16_t port, in
         socket.open(asio::ip::tcp::v4(), ec);
         if (ec) return "";
 
-        // Set socket to non-blocking for timeout
         socket.non_blocking(true, ec);
 
         socket.connect(endpoint, ec);
@@ -44,7 +54,6 @@ std::string ServiceDetector::grabBanner(const std::string& ip, uint16_t port, in
             return "";
         }
 
-        // Wait for connection or timeout
         auto start = std::chrono::steady_clock::now();
         while (socket.is_open() && ec == asio::error::would_block) {
             if (std::chrono::steady_clock::now() - start > std::chrono::milliseconds(timeoutMs)) {
@@ -56,32 +65,28 @@ std::string ServiceDetector::grabBanner(const std::string& ip, uint16_t port, in
 
         if (ec) { socket.close(); return ""; }
 
-        // --- Banner reading logic ---
         std::string request;
         if (port == 80 || port == 8080 || port == 8000) {
             request = "GET / HTTP/1.1\r\nHost: " + ip + "\r\nUser-Agent: ReconX/1.0\r\nConnection: close\r\n\r\n";
         } else if (port == 22 || port == 21) {
-            // SSH and FTP: send newline to trigger banner
             request = "\r\n";
         } else {
             request = "\r\n";
         }
 
-        // Send request
         asio::write(socket, asio::buffer(request), ec);
-        
-        // Read response (non-blocking)
+
         std::array<char, 1024> buffer;
         std::string banner;
         socket.non_blocking(true, ec);
 
         start = std::chrono::steady_clock::now();
-        while (banner.size() < 512) { // Limit read to 512 bytes for safety
+        while (banner.size() < 512) {
             size_t len = socket.read_some(asio::buffer(buffer), ec);
             if (len > 0) {
                 banner.append(buffer.data(), len);
             }
-            
+
             if (ec == asio::error::would_block) {
                 if (std::chrono::steady_clock::now() - start > std::chrono::milliseconds(timeoutMs)) break;
                 continue;
@@ -91,10 +96,8 @@ std::string ServiceDetector::grabBanner(const std::string& ip, uint16_t port, in
 
         socket.close();
 
-        // Clean up banner (replace newlines with spaces for single line display)
         for (auto& c : banner) { if (c == '\r' || c == '\n') c = ' '; }
-        
-        // Trim leading/trailing spaces
+
         size_t first = banner.find_first_not_of(' ');
         if (first == std::string::npos) return "";
         size_t last = banner.find_last_not_of(' ');
