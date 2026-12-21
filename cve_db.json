@@ -3,12 +3,14 @@
     {"version": "9.8", "cve": "CVE-2024-6387", "severity": "CRITICAL", "desc": "regreSSHion RCE", "msf_module": "exploit/linux/ssh/openssh_regreSSHion"},
     {"version": "8.2", "cve": "CVE-2020-15778", "severity": "HIGH", "desc": "Command injection in scp", "msf_module": "exploit/linux/ssh/openssh_scp"},
     {"version": "7.7", "cve": "CVE-2018-15473", "severity": "MEDIUM", "desc": "Username enumeration", "msf_module": "auxiliary/scanner/ssh/ssh_enumusers"},
-    {"version": "6.6.1", "cve": "CVE-2015-5600", "severity": "HIGH", "desc": "MaxAuthTries bypass", "msf_module": "auxiliary/scanner/ssh/ssh_login"}
+    {"version": "6.6.1", "cve": "CVE-2015-5600", "severity": "HIGH", "desc": "MaxAuthTries bypass", "msf_module": "auxiliary/scanner/ssh/ssh_login"},
+    {"version": "4.7", "cve": "CVE-2008-5161", "severity": "MEDIUM", "desc": "CBC mode plaintext-recovery (padding oracle) in SSH protocol", "msf_module": "auxiliary/scanner/ssh/ssh_login"}
   ],
   "Apache": [
     {"version": "2.4.49", "cve": "CVE-2021-41773", "severity": "CRITICAL", "desc": "Path traversal RCE", "msf_module": "exploit/multi/http/apache_normalize_path_rce"},
     {"version": "2.4.50", "cve": "CVE-2021-42013", "severity": "CRITICAL", "desc": "Path traversal RCE", "msf_module": "exploit/multi/http/apache_normalize_path_rce"},
-    {"version": "2.4.7", "cve": "CVE-2014-0226", "severity": "HIGH", "desc": "Race condition in mod_status", "msf_module": "auxiliary/scanner/http/apache_mod_status"}
+    {"version": "2.4.7", "cve": "CVE-2014-0226", "severity": "HIGH", "desc": "Race condition in mod_status", "msf_module": "auxiliary/scanner/http/apache_mod_status"},
+    {"version": "2.2.8", "cve": "CVE-2011-3192", "severity": "HIGH", "desc": "Byte-range filter DoS (Range header)", "msf_module": "auxiliary/dos/http/apache_range_dos"}
   ],
   "nginx": [
     {"version": "1.18.0", "cve": "CVE-2021-23017", "severity": "HIGH", "desc": "DNS resolver off-by-one", "msf_module": "auxiliary/scanner/http/nginx_version"}
@@ -31,7 +33,11 @@
     {"version": "Windows 2008", "cve": "CVE-2020-1472", "severity": "CRITICAL", "desc": "Zerologon Privilege Escalation", "msf_module": "exploit/windows/dcerpc/cve_2020_1472_zerologon"}
   ],
   "Samba": [
-    {"version": "3.5.0", "cve": "CVE-2017-7494", "severity": "CRITICAL", "desc": "SambaCry Remote Code Execution", "msf_module": "exploit/linux/samba/is_known_pipename"}
+    {"version": "3.5.0", "cve": "CVE-2017-7494", "severity": "CRITICAL", "desc": "SambaCry Remote Code Execution", "msf_module": "exploit/linux/samba/is_known_pipename"},
+    {"version": "3.0.20", "cve": "CVE-2007-2447", "severity": "CRITICAL", "desc": "Samba \"username map script\" command injection via crafted username, allows remote root shell", "msf_module": "exploit/multi/samba/usermap_script"}
+  ],
+  "UnrealIRCd": [
+    {"version": "3.2.8.1", "cve": "CVE-2010-2075", "severity": "CRITICAL", "desc": "Backdoored UnrealIRCd source (Downloads.Unreal.net compromise) allows arbitrary remote command execution via crafted IRC traffic", "msf_module": "exploit/unix/irc/unreal_ircd_3281_backdoor"}
   ],
   "Redis": [
     {"version": "5.0.0", "cve": "CVE-2022-0543", "severity": "CRITICAL", "desc": "Lua sandbox escape RCE", "msf_module": "exploit/linux/redis/redis_replication_cmd_exec"}
