@@ -74,10 +74,36 @@ ScanSummary Engine::run(const CliOptions& opts) {
                 res.banner = ServiceDetector::grabBanner(ip, res.port, opts.timeoutMs);
                 if (!res.banner.empty()) res.serviceConfirmed = true;
 
+                std::string matchServiceName = res.serviceName;
+                std::string matchBanner = res.banner;
+
+                // HTTPS ports: ServiceDetector::grabBanner only speaks plain
+                // text, so against a TLS port it just times out / reads
+                // nothing useful -- it can never see a "Server: ..." header
+                // sitting behind a TLS handshake it never performs. This was
+                // the main reason modern, HTTPS-only real-world targets
+                // (the overwhelming majority of them) produced zero CVE
+                // matches regardless of what cve_db.json contained: fetch
+                // the header over an actual TLS session instead, and feed
+                // it into the matcher as if it were an "http" banner (reuses
+                // the existing Apache/nginx/Tomcat/Exchange detection logic
+                // in CveMatcher::match unchanged).
+                if (res.serviceName == "https" || res.port == 8443) {
+                    std::string httpsUrl = "https://" + opts.target;
+                    if (res.port != 443) httpsUrl += ":" + std::to_string(res.port);
+                    HttpResult tlsHttp = HttpAnalyzer::analyze(httpsUrl, opts.timeoutMs);
+                    if (!tlsHttp.serverHeader.empty()) {
+                        res.banner = tlsHttp.serverHeader; // for display in the Ports section
+                        res.serviceConfirmed = true;
+                        matchServiceName = "http";
+                        matchBanner = tlsHttp.serverHeader;
+                    }
+                }
+
                 // CVE Matching
-                auto cves = CveMatcher::match(res.serviceName, res.banner);
+                auto cves = CveMatcher::match(matchServiceName, matchBanner);
                 for (const auto& cve : cves) {
-                    std::string warnStr = "[CVE] " + res.serviceName + ":" + std::to_string(res.port) 
+                    std::string warnStr = "[CVE] " + res.serviceName + ":" + std::to_string(res.port)
                                         + " | " + cve.cveId + " | " + cve.severity + " | " + cve.description
                                         + " | " + cve.msfModule;
                     summary.warnings.push_back(warnStr);
@@ -88,12 +114,23 @@ ScanSummary Engine::run(const CliOptions& opts) {
         if (!anyOpen) {
             summary.warnings.push_back("[WARN] Port scan returned 0 open ports. Target might be firewalled or rate-limiting. Try specifying ports with -p and lowering threads with -T.");
         }
-    } // <-- YEH BRACKET MISSING THA
+    }
 
     // HTTP
     HttpResult httpRes = HttpAnalyzer::analyze("http://" + opts.target, opts.timeoutMs);
     if (httpRes.error.empty()) {
         summary.http.push_back(httpRes);
+    }
+
+    // HTTPS (HttpAnalyzer::analyze now has a real TLS implementation instead
+    // of the previous "coming next" stub, so this actually fetches the
+    // Server header for display even when -p wasn't given / didn't include
+    // port 443; CVE matching for it already happens in the per-port loop
+    // above when 443/8443 is in the scanned port set, so we don't repeat
+    // that here to avoid duplicate [CVE] warnings).
+    HttpResult httpsRes = HttpAnalyzer::analyze("https://" + opts.target, opts.timeoutMs);
+    if (httpsRes.error.empty()) {
+        summary.http.push_back(httpsRes);
     }
 
     // TLS
