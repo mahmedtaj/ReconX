@@ -189,12 +189,14 @@ int main(int argc, char** argv) {
                     std::cout << "    " << Color::CYAN << rec.type << "\t" << Color::RESET << rec.value << "\n";
                 }
             }
-
-            // 3. HTTP
+         // 3. HTTP
             if (!summary.http.empty()) {
                 std::cout << "\n" << Color::CYAN << "  [ HTTP ]" << Color::RESET << "\n";
-                std::cout << "    Status: " << summary.http[0].statusCode << " " << summary.http[0].statusText << "\n";
-                std::cout << "    Server: " << summary.http[0].serverHeader << "\n";
+                for (const auto& h : summary.http) {
+                    std::cout << "    " << h.url << "\n";
+                    std::cout << "      Status: " << h.statusCode << " " << h.statusText << "\n";
+                    std::cout << "      Server: " << h.serverHeader << "\n";
+                }
             }
 
             // 4. TLS
