@@ -117,8 +117,17 @@ std::vector<CveInfo> CveMatcher::match(const std::string& serviceName, const std
         else if (ciContains(banner, "ProFTPD")) dbKey = "ProFTPD";
     }
     else if (serviceName == "mysql") dbKey = "MySQL";
-    else if (serviceName == "smb") dbKey = "SMB";
-    else if (serviceName == "netbios-ssn") dbKey = "Samba";
+    else if (serviceName == "smb" || serviceName == "netbios-ssn") {
+        // BUG FIX: port 445 ("smb") used to be mapped unconditionally to
+        // the "SMB" DB key, which only stores Windows-native SMB protocol
+        // CVEs (EternalBlue, Zerologon). On Linux hosts, 445/139 is served
+        // by Samba -- a different codebase with its own CVEs -- so decide
+        // from the banner instead: Samba banner -> "Samba" key, else "SMB".
+        dbKey = ciContains(banner, "Samba") ? "Samba" : "SMB";
+    }
+    else if (serviceName == "irc") {
+        if (ciContains(banner, "UnrealIRCd")) dbKey = "UnrealIRCd";
+    }
     else if (serviceName == "postgresql") dbKey = "PostgreSQL";
     else if (serviceName == "rdp") dbKey = "RDP";
     else if (serviceName == "redis") dbKey = "Redis";
